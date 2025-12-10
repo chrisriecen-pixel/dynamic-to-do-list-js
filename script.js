@@ -3,13 +3,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const taskInput = document.getElementById("task-input");
   const taskList = document.getElementById("task-list");
 
-  function addTask() {
-    const taskText = taskInput.value.trim();
-    if (taskText === "") {
-      alert("Please enter a task.");
-      return;
-    }
+  // Load tasks from localStorage
+  function loadTasks() {
+    const storedTasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+    storedTasks.forEach(taskText => addTask(taskText, false));
+  }
 
+  // Add task to DOM and optionally to localStorage
+  function addTask(taskText, save = true) {
     const li = document.createElement("li");
     li.textContent = taskText;
 
@@ -18,18 +19,49 @@ document.addEventListener("DOMContentLoaded", () => {
     removeBtn.classList.add("remove-btn");
     removeBtn.onclick = () => {
       taskList.removeChild(li);
+      removeTask(taskText);
     };
 
     li.appendChild(removeBtn);
     taskList.appendChild(li);
-    taskInput.value = "";
+
+    if (save) {
+      const storedTasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      storedTasks.push(taskText);
+      localStorage.setItem("tasks", JSON.stringify(storedTasks));
+    }
   }
 
-  addButton.addEventListener("click", addTask);
+  // Remove task from localStorage
+  function removeTask(taskText) {
+    const storedTasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+    const updatedTasks = storedTasks.filter(task => task !== taskText);
+    localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+  }
 
+  // Handle button click
+  addButton.addEventListener("click", () => {
+    const taskText = taskInput.value.trim();
+    if (taskText === "") {
+      alert("Please enter a task.");
+      return;
+    }
+    addTask(taskText);
+    taskInput.value = "";
+  });
+
+  // Handle Enter key
   taskInput.addEventListener("keypress", (event) => {
     if (event.key === "Enter") {
-      addTask();
+      const taskText = taskInput.value.trim();
+      if (taskText === "") {
+        alert("Please enter a task.");
+        return;
+      }
+      addTask(taskText);
+      taskInput.value = "";
     }
   });
+
+  loadTasks();
 });
