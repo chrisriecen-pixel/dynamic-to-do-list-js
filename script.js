@@ -3,28 +3,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const taskInput = document.getElementById("task-input");
   const taskList = document.getElementById("task-list");
 
-  function loadTasks() {
-    const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-    taskList.innerHTML = "";
-
-    tasks.forEach((task, index) => {
-      const li = document.createElement("li");
-      li.textContent = task;
-
-      const removeBtn = document.createElement("button");
-      removeBtn.textContent = "Remove";
-      removeBtn.className = "remove-btn";
-      removeBtn.onclick = () => {
-        tasks.splice(index, 1);
-        localStorage.setItem("tasks", JSON.stringify(tasks));
-        loadTasks();
-      };
-
-      li.appendChild(removeBtn);
-      taskList.appendChild(li);
-    });
-  }
-
   function addTask() {
     const taskText = taskInput.value.trim();
     if (taskText === "") {
@@ -32,11 +10,19 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-    tasks.push(taskText);
-    localStorage.setItem("tasks", JSON.stringify(tasks));
+    const li = document.createElement("li");
+    li.textContent = taskText;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Remove";
+    removeBtn.className = "remove-btn";
+    removeBtn.onclick = () => {
+      taskList.removeChild(li);
+    };
+
+    li.appendChild(removeBtn);
+    taskList.appendChild(li);
     taskInput.value = "";
-    loadTasks();
   }
 
   addButton.addEventListener("click", addTask);
@@ -46,6 +32,4 @@ document.addEventListener("DOMContentLoaded", () => {
       addTask();
     }
   });
-
-  loadTasks();
 });
